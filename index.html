@@ -1,0 +1,370 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew &amp; Bite Cafe — Digital Menu &amp; Table QR</title>
+
+  <!-- Google Fonts: Inter for crisp UI and Playfair Display for artisanal cafe headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Tailwind Theme Configuration for Brew & Bite Cafe Palette -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: '#1D100A',
+              900: '#2B1810',
+              800: '#3D2317',
+              700: '#543222',
+              600: '#6F4632',
+            },
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF5EC',
+              200: '#F2E7D8',
+              300: '#E5D3BC',
+            },
+            gold: {
+              300: '#E8CC88',
+              400: '#D9B15B',
+              500: '#C59638',
+              600: '#A67A23',
+            },
+            veg: '#15803D',
+            whatsapp: '#1FA855',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 28px -8px rgba(43, 24, 16, 0.12)',
+            card: '0 4px 16px -4px rgba(43, 24, 16, 0.08)',
+            floating: '0 -6px 24px -4px rgba(43, 24, 16, 0.16)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Utility CSS to hide horizontal scrollbars cleanly on mobile category tabs -->
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+
+  <!-- QRCode.js CDN for generating real, scannable Table QR stickers -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-cream-200 text-espresso-900 font-sans antialiased selection:bg-gold-300 selection:text-espresso-950 min-h-screen">
+
+  <!-- Main Mobile-First Container (Centered app frame on desktop, full width on mobile) -->
+  <div class="w-full max-w-md mx-auto min-h-screen bg-cream-100 shadow-soft relative flex flex-col overflow-x-hidden">
+
+    <!-- =========================================================
+         TOP FESTIVE OFFER BANNER
+         ========================================================= -->
+    <div class="bg-gradient-to-r from-espresso-950 via-espresso-900 to-espresso-950 text-cream-50 px-4 py-2.5 text-center border-b border-gold-500/40 relative">
+      <div class="flex items-center justify-center gap-2 text-xs sm:text-[13px] font-medium tracking-wide leading-snug">
+        <span class="inline-block w-2 h-2 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+        <span>
+          <strong class="text-gold-300 font-bold">FLAT 20% OFF</strong> on All Coffee &amp; Combos
+          <span class="text-gold-400 mx-1">|</span>
+          <span class="text-cream-200">31st Dec &amp; 1st Jan Only</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         HERO / BRAND HEADER
+         ========================================================= -->
+    <header class="relative bg-espresso-900 text-cream-50 px-5 pt-6 pb-8 rounded-b-[2rem] shadow-soft overflow-hidden">
+      <!-- Subtle decorative warm gold ambient glows -->
+      <div class="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-gold-500/15 blur-2xl"></div>
+      <div class="pointer-events-none absolute -bottom-16 -left-10 w-40 h-40 rounded-full bg-gold-400/10 blur-2xl"></div>
+
+      <!-- Top Utility Row: Pure Veg Badge & Table QR Sticker Studio Button -->
+      <div class="relative z-10 flex items-center justify-between gap-2 mb-5">
+        <!-- Indian Pure Veg Indicator Pill -->
+        <div class="inline-flex items-center gap-1.5 bg-espresso-800/90 border border-gold-500/30 px-3 py-1.5 rounded-full">
+          <span class="w-3.5 h-3.5 border-[1.5px] border-emerald-400 rounded-[3px] flex items-center justify-center bg-espresso-950/60" aria-hidden="true">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          </span>
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-emerald-300">100% Pure Veg</span>
+        </div>
+
+        <!-- Owner / Table QR Generator Button -->
+        <button
+          id="openQrModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-gold-500/20 hover:bg-gold-500/30 active:scale-95 text-gold-300 border border-gold-400/40 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer"
+          aria-label="Open Table QR Code Sticker Generator"
+        >
+          <!-- Inline QR Icon -->
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v3h-3"></path>
+            <path d="M14 20h7"></path>
+          </svg>
+          <span>Table QR</span>
+        </button>
+      </div>
+
+      <!-- Brand Title & Artisanal Emblem -->
+      <div class="relative z-10 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 p-[1.5px] shadow-md">
+          <div class="w-full h-full rounded-[14px] bg-espresso-950 flex items-center justify-center">
+            <!-- Coffee Bean & Cup Minimal SVG Logo -->
+            <svg class="w-7 h-7 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-[32px] font-bold tracking-tight text-cream-50">
+          Brew &amp; Bite Cafe
+        </h1>
+        <p class="text-gold-300 text-xs font-medium tracking-[0.2em] uppercase mt-1">
+          Handcrafted Coffee &amp; Warm Bites
+        </p>
+
+        <!-- Location & Timings Info Pill -->
+        <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 bg-espresso-950/60 border border-cream-200/10 rounded-2xl px-4 py-2 text-xs text-cream-200">
+          <span class="inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-gold-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Civil Lines, Bareilly
+          </span>
+          <span class="text-gold-500/70">|</span>
+          <span class="inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-gold-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            11:00 AM – 10:30 PM
+          </span>
+        </div>
+
+        <!-- Detected Table Number Banner (Automatically shown if scanned via ?table=XX) -->
+        <div id="tableBadgeContainer" class="hidden mt-3">
+          <span class="inline-flex items-center gap-1.5 bg-gold-500/20 text-gold-300 border border-gold-400/40 px-3 py-1 rounded-full text-xs font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+            Ordering for <span id="activeTableDisplay">Table 01</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         QUICK TABLE & CATEGORY BAR
+         ========================================================= -->
+    <section class="px-4 pt-5 pb-2 sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-300/60">
+      <!-- Category Filter Pills -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" role="tablist" aria-label="Menu Categories">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MENU ITEMS LIST
+         ========================================================= -->
+    <main class="flex-1 px-4 pt-4 pb-36 space-y-6">
+      <!-- Subtle Order Helper Tip -->
+      <div class="bg-cream-50 border border-cream-300/80 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-gold-400/20 text-espresso-800 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-gold-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <div class="text-xs text-espresso-700 leading-relaxed">
+          <strong class="text-espresso-900">Tap + Add</strong> to build your order, or tap <strong class="text-espresso-900">Order on WhatsApp</strong> below to message us directly.
+        </div>
+      </div>
+
+      <!-- Menu Cards Container -->
+      <div id="menuContainer" class="space-y-3.5">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+
+      <!-- Table Number & Special Note Card (Visible for easy dine-in customization) -->
+      <div class="bg-cream-50 border border-cream-300/80 rounded-2xl p-4 shadow-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-espresso-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-gold-500"></span>
+            Dine-in Details (Optional)
+          </h2>
+          <span class="text-[11px] text-espresso-600 font-medium">Added to WhatsApp message</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-1">
+            <label for="customerTableInput" class="block text-[11px] font-semibold text-espresso-700 mb-1">Table No.</label>
+            <input
+              id="customerTableInput"
+              type="text"
+              maxlength="10"
+              placeholder="e.g. 04"
+              class="w-full rounded-xl bg-cream-100 border border-cream-300 px-3 py-2.5 text-sm text-espresso-900 placeholder-espresso-600/50 focus:outline-none focus:ring-2 focus:ring-gold-500/50 focus:border-gold-500"
+            />
+          </div>
+          <div class="col-span-2">
+            <label for="customerNoteInput" class="block text-[11px] font-semibold text-espresso-700 mb-1">Cooking / Sugar Note</label>
+            <input
+              id="customerNoteInput"
+              type="text"
+              maxlength="80"
+              placeholder="e.g. Less sugar, extra hot"
+              class="w-full rounded-xl bg-cream-100 border border-cream-300 px-3 py-2.5 text-sm text-espresso-900 placeholder-espresso-600/50 focus:outline-none focus:ring-2 focus:ring-gold-500/50 focus:border-gold-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Cafe Footer Info -->
+      <footer class="text-center pt-2 pb-4 space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-medium text-espresso-700">
+          <span class="w-3.5 h-3.5 border-[1.5px] border-veg rounded-[3px] flex items-center justify-center bg-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-veg"></span>
+          </span>
+          <span>Pure Vegetarian Kitchen &bull; Freshly Brewed Daily</span>
+        </div>
+        <p class="text-[11px] text-espresso-600/80">
+          Brew &amp; Bite Cafe &bull; Civil Lines, Bareilly &bull; Prices inclusive of taxes
+        </p>
+      </footer>
+    </main>
+
+    <!-- =========================================================
+         STICKY BOTTOM WHATSAPP ORDER BAR
+         ========================================================= -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-cream-50/95 backdrop-blur-md border-t border-cream-300 shadow-floating px-4 pt-3 pb-4 rounded-t-3xl">
+      <!-- Selected Cart Mini-Summary (Shown automatically when >= 1 item is added) -->
+      <div id="cartSummaryBar" class="hidden mb-2.5 flex items-center justify-between bg-espresso-900/5 border border-cream-300/80 rounded-2xl px-3.5 py-2">
+        <button
+          id="openCartReviewBtn"
+          type="button"
+          class="flex items-center gap-2 text-left cursor-pointer"
+        >
+          <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-espresso-900 text-gold-300 text-xs font-bold">0</span>
+          <div>
+            <p class="text-xs font-bold text-espresso-900 leading-tight">
+              <span id="cartTotalDisplay">₹0</span>
+              <span id="coffeeOfferHint" class="hidden ml-1.5 text-[10px] font-semibold text-gold-600 bg-gold-400/20 px-1.5 py-0.5 rounded-full">20% Off on Coffee*</span>
+            </p>
+            <p class="text-[11px] text-espresso-600 underline decoration-gold-500/60">Tap to view or edit items</p>
+          </div>
+        </button>
+
+        <button
+          id="clearCartBtn"
+          type="button"
+          class="text-xs font-semibold text-espresso-600 hover:text-espresso-900 px-2.5 py-1.5 rounded-xl hover:bg-cream-200 transition cursor-pointer"
+        >
+          Clear
+        </button>
+      </div>
+
+      <!-- Primary Bottom CTA Button: Order on WhatsApp -->
+      <a
+        id="whatsappOrderBtn"
+        href="https://wa.me/919876543210?text=Hi%20Brew%20%26%20Bite%20Cafe%2C%20I%20want%20to%20order:"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-espresso-900 via-espresso-800 to-espresso-900 hover:from-espresso-950 hover:to-espresso-900 active:scale-[0.99] text-cream-50 font-semibold text-[15px] py-3.5 px-5 rounded-2xl shadow-lg border border-gold-500/40 transition"
+      >
+        <!-- Crisp WhatsApp SVG Icon in Brand Green Badge -->
+        <span class="w-7 h-7 rounded-full bg-whatsapp flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.34.14 11.91c0 2.1.55 4.15 1.59 5.95L0 24l6.31-1.65a11.87 11.87 0 0 0 5.75 1.47h.01c6.57 0 11.92-5.35 11.92-11.92a11.84 11.84 0 0 0-3.47-8.42Zm-8.46 18.32h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.9 9.88Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+          </svg>
+        </span>
+        <span id="whatsappBtnLabel">Order on WhatsApp</span>
+        <svg class="w-4 h-4 text-gold-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+
+    <!-- =========================================================
+         ORDER SUMMARY / CART REVIEW MODAL
+         ========================================================= -->
+    <div id="cartModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-950/60 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="w-full max-w-md bg-cream-50 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-cream-300 overflow-hidden max-h-[85vh] flex flex-col">
+        <div class="px-5 py-4 bg-espresso-900 text-cream-50 flex items-center justify-between">
+          <div>
+            <h3 id="cartModalTitle" class="font-serif text-lg font-bold">Your Order Summary</h3>
+            <p class="text-[11px] text-gold-300">Brew &amp; Bite Cafe &bull; Pure Veg</p>
+          </div>
+          <button id="closeCartModalBtn" type="button" class="w-9 h-9 rounded-full bg-espresso-800 hover:bg-espresso-700 text-cream-100 flex items-center justify-center cursor-pointer" aria-label="Close Order Summary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div id="cartModalItems" class="p-5 overflow-y-auto space-y-3 flex-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="p-5 bg-cream-100 border-t border-cream-300 space-y-3">
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between text-espresso-700">
+              <span>Menu Subtotal</span>
+              <span id="modalSubtotal" class="font-semibold text-espresso-900">₹0</span>
+            </div>
+            <div id="modalOfferRow" class="hidden justify-between text-xs text-emerald-700 font-medium">
+              <span>New Year Offer (20% Off Coffee on 31 Dec–1 Jan)</span>
+              <span id="modalOfferSavings">-₹0</span>
+            </div>
+          </div>
+
+          <!-- Preview of the WhatsApp text -->
+          <div class="bg-cream-50 border border-cream-300 rounded-xl p-3">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-espresso-600 mb-1">WhatsApp Message Preview</p>
+            <p id="whatsappMessagePreview" class="text-xs text-espresso-800 whitespace-pre-line leading-relaxed"></p>
+          </div>
+
+          <a
+            id="modalWhatsappBtn"
+            href="https://wa.me/919876543210?text=Hi%20Brew%20%26%20Bite%20Cafe%2C%20I%20want%20to%20order:"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full flex items-center justify-center gap-2 bg-whatsapp hover:bg-emerald-600 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md transition"
+          >
+            <span>Send Order on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TABLE QR STICKER STUDIO MODAL (For Printing / Downloading)
+         ========================================================= -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-en
